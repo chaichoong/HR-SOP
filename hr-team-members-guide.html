@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR / Team Members &mdash; Guide (SOP + Code Flow)</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #1e293b; background: #f1f5f9; }
+:root {
+  --blue-50:#eff6ff;--blue-100:#dbeafe;--blue-200:#bfdbfe;--blue-500:#3b82f6;--blue-600:#2563eb;--blue-700:#1d4ed8;--blue-800:#1e40af;--blue-900:#1e3a5f;
+  --indigo-50:#eef2ff;--indigo-100:#e0e7ff;--indigo-500:#6366f1;--indigo-600:#4f46e5;--indigo-700:#4338ca;
+  --green-50:#f0fdf4;--green-100:#dcfce7;--green-500:#22c55e;--green-600:#16a34a;--green-700:#15803d;
+  --amber-50:#fffbeb;--amber-100:#fef3c7;--amber-500:#f59e0b;--amber-600:#d97706;
+  --red-50:#fef2f2;--red-100:#fee2e2;--red-500:#ef4444;--red-600:#dc2626;
+  --purple-50:#faf5ff;--purple-500:#a855f7;--purple-600:#9333ea;
+  --slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;--slate-400:#94a3b8;--slate-500:#64748b;--slate-600:#475569;--slate-700:#334155;--slate-800:#1e293b;
+  --shadow:0 1px 3px rgba(0,0,0,0.1),0 1px 2px rgba(0,0,0,0.06);--shadow-md:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -1px rgba(0,0,0,0.06);--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);
+  --radius:12px;--radius-sm:8px;
+}
+.header { background: linear-gradient(135deg, var(--blue-800) 0%, var(--indigo-700) 100%); color: white; padding: 2.5rem 2rem 2rem; position: relative; overflow: hidden; }
+.header::after { content:''; position:absolute; top:-50%; right:-10%; width:500px; height:500px; background:radial-gradient(circle,rgba(255,255,255,0.08) 0%,transparent 70%); border-radius:50%; }
+.header-inner { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+.header-back { display:inline-flex; align-items:center; gap:0.4rem; font-size:0.82rem; opacity:0.7; text-decoration:none; color:white; margin-bottom:1rem; transition:opacity 0.15s; }
+.header-back:hover { opacity:1; }
+.header h1 { font-size:2.2rem; font-weight:700; margin-bottom:0.3rem; letter-spacing:-0.5px; }
+.header .subtitle { font-size:1.05rem; opacity:0.85; }
+.header .version { font-size:0.85rem; opacity:0.6; margin-top:0.5rem; }
+.container { max-width:1100px; margin:0 auto; padding:0 1.5rem 4rem; }
+.section { margin-top:2.5rem; }
+.section-title { font-size:1.5rem; font-weight:700; color:var(--blue-800); padding-bottom:0.5rem; border-bottom:3px solid var(--blue-200); margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem; }
+.section-title .icon { font-size:1.4rem; }
+.card { background:white; border-radius:var(--radius); box-shadow:var(--shadow); padding:1.5rem; margin-bottom:1.25rem; border:1px solid var(--slate-200); }
+.card-header { font-size:1.1rem; font-weight:600; color:var(--slate-800); margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem; }
+.quick-ref { background:linear-gradient(135deg,var(--blue-50) 0%,var(--indigo-50) 100%); border:2px solid var(--blue-200); border-radius:var(--radius); padding:1.5rem; margin-top:-1rem; position:relative; z-index:2; box-shadow:var(--shadow-lg); }
+.quick-ref h2 { font-size:1.2rem; color:var(--blue-800); margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+.qr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0.75rem; }
+.qr-item { background:white; border-radius:var(--radius-sm); padding:0.75rem 1rem; border-left:4px solid var(--blue-500); font-size:0.88rem; }
+.qr-item .qr-label { font-weight:600; color:var(--slate-600); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; }
+.qr-item .qr-value { color:var(--slate-800); margin-top:0.15rem; }
+.toc { background:white; border-radius:var(--radius); box-shadow:var(--shadow); padding:1.5rem; border:1px solid var(--slate-200); }
+.toc h2 { font-size:1.15rem; color:var(--blue-800); margin-bottom:1rem; }
+.toc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0.35rem 1.5rem; }
+.toc a { display:flex; align-items:center; gap:0.5rem; color:var(--slate-700); text-decoration:none; padding:0.35rem 0.5rem; border-radius:6px; font-size:0.9rem; transition:background 0.15s; }
+.toc a:hover { background:var(--blue-50); color:var(--blue-700); }
+.toc a .toc-num { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--blue-100); color:var(--blue-700); font-size:0.7rem; font-weight:700; flex-shrink:0; }
+.flow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0; padding:1.5rem 0; }
+.flow-step { background:white; border:2px solid var(--blue-200); border-radius:var(--radius-sm); padding:0.75rem 1.1rem; text-align:center; font-size:0.85rem; font-weight:600; color:var(--slate-700); min-width:120px; }
+.flow-step.primary { background:var(--blue-600); color:white; border-color:var(--blue-700); }
+.flow-step.success { background:var(--green-600); color:white; border-color:var(--green-700); }
+.flow-step.warning { background:var(--amber-500); color:white; border-color:var(--amber-600); }
+.flow-step.purple { background:var(--purple-600); color:white; border-color:var(--purple-600); }
+.flow-step .flow-icon { font-size:1.3rem; display:block; margin-bottom:0.25rem; }
+.flow-step .flow-sub { font-weight:400; font-size:0.75rem; opacity:0.85; margin-top:0.15rem; }
+.flow-arrow { font-size:1.4rem; color:var(--slate-400); padding:0 0.3rem; flex-shrink:0; }
+.label-table { width:100%; border-collapse:separate; border-spacing:0; font-size:0.88rem; }
+.label-table th { background:var(--blue-700); color:white; padding:0.75rem 1rem; text-align:left; font-weight:600; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; }
+.label-table th:first-child { border-radius:var(--radius-sm) 0 0 0; }
+.label-table th:last-child { border-radius:0 var(--radius-sm) 0 0; }
+.label-table td { padding:0.65rem 1rem; border-bottom:1px solid var(--slate-200); vertical-align:top; }
+.label-table tr:last-child td { border-bottom:none; }
+.label-table tr:nth-child(even) td { background:var(--slate-50); }
+.label-table tr:hover td { background:var(--blue-50); }
+.label-badge { display:inline-block; padding:0.2rem 0.6rem; border-radius:999px; font-weight:600; font-size:0.78rem; white-space:nowrap; }
+.lb-blue { background:#dbeafe; color:#1d4ed8; } .lb-amber { background:#fef3c7; color:#92400e; }
+.lb-red { background:#fee2e2; color:#991b1b; } .lb-green { background:#dcfce7; color:#166534; }
+.lb-purple { background:#e0e7ff; color:#3730a3; } .lb-gray { background:#e2e8f0; color:#334155; }
+.wf-card { background:white; border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--slate-200); overflow:hidden; margin-bottom:1.5rem; }
+.wf-header { padding:1rem 1.5rem; display:flex; align-items:center; gap:0.75rem; border-bottom:1px solid var(--slate-200); }
+.wf-num { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; font-weight:700; font-size:1rem; flex-shrink:0; color:white; }
+.wf-green .wf-num { background:var(--green-600); } .wf-amber .wf-num { background:var(--amber-500); }
+.wf-blue .wf-num { background:var(--blue-600); } .wf-red .wf-num { background:var(--red-500); } .wf-purple .wf-num { background:var(--purple-600); }
+.wf-header h3 { font-size:1.1rem; font-weight:700; color:var(--slate-800); }
+.wf-header .wf-tag { font-size:0.75rem; padding:0.15rem 0.5rem; border-radius:999px; background:var(--slate-100); color:var(--slate-600); font-weight:500; }
+.wf-body { padding:1.25rem 1.5rem; }
+.wf-body h4 { font-size:0.9rem; font-weight:600; color:var(--slate-700); margin-bottom:0.5rem; margin-top:1rem; }
+.wf-body h4:first-child { margin-top:0; }
+.steps { counter-reset:step; list-style:none; padding:0; }
+.steps li { position:relative; padding:0.55rem 0 0.55rem 2.5rem; font-size:0.92rem; line-height:1.55; }
+.steps li::before { counter-increment:step; content:counter(step); position:absolute; left:0; top:0.5rem; width:24px; height:24px; border-radius:50%; background:var(--blue-100); color:var(--blue-700); font-size:0.75rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.steps li + li { border-top:1px solid var(--slate-100); }
+.steps li .btn-ref { display:inline-block; background:var(--green-600); color:white; padding:0.05rem 0.45rem; border-radius:5px; font-size:0.78rem; font-weight:600; margin:0 0.15rem; }
+.steps li .auto-ref { display:inline-block; background:var(--indigo-100); color:var(--indigo-700); padding:0.05rem 0.45rem; border-radius:5px; font-size:0.75rem; font-weight:600; }
+.info-box { padding:0.85rem 1rem; border-radius:var(--radius-sm); font-size:0.9rem; margin:0.75rem 0; display:flex; align-items:flex-start; gap:0.6rem; }
+.info-box.info { background:var(--blue-50); border-left:4px solid var(--blue-500); color:var(--blue-800); }
+.info-box.warn { background:var(--amber-50); border-left:4px solid var(--amber-500); color:#92400e; }
+.info-box.danger { background:var(--red-50); border-left:4px solid var(--red-500); color:#991b1b; }
+.info-box.tip { background:var(--green-50); border-left:4px solid var(--green-500); color:var(--green-700); }
+.info-box .ib-icon { font-size:1.1rem; flex-shrink:0; margin-top:0.05rem; }
+code { background:var(--slate-100); padding:0.15rem 0.4rem; border-radius:4px; font-size:0.82rem; font-family:'SF Mono',Monaco,Consolas,monospace; color:var(--indigo-600); }
+.ts-item { margin-bottom:0.85rem; padding-bottom:0.85rem; border-bottom:1px solid var(--slate-100); }
+.ts-item:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+.ts-problem { font-weight:600; color:var(--red-600); font-size:0.92rem; }
+.ts-solution { font-size:0.9rem; color:var(--slate-700); margin-top:0.2rem; }
+.pill-row { display:flex; flex-wrap:wrap; gap:0.5rem; margin:0.5rem 0 0.25rem; }
+.pill { padding:0.3rem 0.7rem; border-radius:999px; font-size:0.82rem; font-weight:600; }
+.glossary dt { font-weight:700; color:var(--blue-800); margin-top:0.75rem; font-size:0.92rem; }
+.glossary dd { margin-left:0; color:var(--slate-700); font-size:0.9rem; }
+strong { color:var(--slate-800); } a { color:var(--blue-600); }
+p { margin-bottom:0.6rem; } ul,ol { margin-left:1.25rem; margin-bottom:0.6rem; }
+li { margin-bottom:0.25rem; font-size:0.92rem; } hr { border:none; border-top:1px solid var(--slate-200); margin:1.5rem 0; }
+@media (max-width:768px) { .header h1 { font-size:1.6rem; } .qr-grid { grid-template-columns:1fr; } .toc-grid { grid-template-columns:1fr; } .flow { flex-direction:column; } .flow-arrow { transform:rotate(90deg); } .container { padding:0 1rem 3rem; } }
+
+/* default workflow number colour so code-flow numbers show */
+.wf-num { background:var(--blue-600); }
+/* document switcher */
+.docnav { position:sticky; top:0; z-index:50; background:#ffffff; border-bottom:1px solid var(--slate-200); box-shadow:0 1px 6px rgba(0,0,0,0.06); }
+.docnav-inner { max-width:1100px; margin:0 auto; padding:0.6rem 1.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.docnav-brand { font-weight:700; color:var(--blue-800); font-size:0.95rem; }
+.docnav-tabs { display:flex; gap:0.4rem; }
+.docnav-tab { border:1px solid var(--slate-200); background:var(--slate-50); color:var(--slate-600); padding:0.45rem 0.95rem; border-radius:999px; font-size:0.85rem; font-weight:600; cursor:pointer; transition:all 0.15s; }
+.docnav-tab:hover { background:var(--blue-50); color:var(--blue-700); }
+.docnav-tab.active { background:var(--blue-700); color:#fff; border-color:var(--blue-700); }
+@media (max-width:768px){ .docnav-inner{ justify-content:center } .docnav-brand{ display:none } }
+</style>
+</head>
+<body>
+
+<div class="docnav">
+  <div class="docnav-inner">
+    <span class="docnav-brand">&#x1F465; HR / Team Members</span>
+    <div class="docnav-tabs">
+      <button id="tab-sop" class="docnav-tab active" onclick="showDoc('sop')">&#x1F4D6; How it works (SOP)</button>
+      <button id="tab-cf" class="docnav-tab" onclick="showDoc('cf')">&#x1F6E0;&#xFE0F; Code Flow</button>
+    </div>
+  </div>
+</div>
+
+<div id="page-sop">
+<div class="header">
+  <div class="header-inner">
+    <a href="../index.html" class="header-back">&#x2190; Back to SOP Index</a>
+    <h1>&#x1F465; HR / Team Members &mdash; How It Works</h1>
+    <div class="subtitle">A plain-English guide to every page, both workflows, and the Inbound Comms automations</div>
+    <div class="version">Version 2.0 &bull; 19 Jun 2026 &bull; Owner: Kevin Brittain &bull; Live at chaichoong.github.io/HR/</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="quick-ref">
+  <h2>&#x26A1; The 30-second version</h2>
+  <div class="qr-grid">
+    <div class="qr-item"><div class="qr-label">What it is</div><div class="qr-value">One web page that runs your whole team: hiring, training, reviews, leaving</div></div>
+    <div class="qr-item"><div class="qr-label">Where the data lives</div><div class="qr-value">Airtable. The app is the friendly front. Airtable is the filing cabinet behind it</div></div>
+    <div class="qr-item"><div class="qr-label">How you use it</div><div class="qr-value">Click a person, click a button. The app does the writing for you</div></div>
+    <div class="qr-item"><div class="qr-label">Two robots help</div><div class="qr-value">The onboarding form and the contract email checker, both under Inbound Comms</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="toc">
+    <h2>&#x1F4D1; What is in this guide</h2>
+    <div class="toc-grid">
+      <a href="#idea"><span class="toc-num">1</span> The big idea</a>
+      <a href="#status"><span class="toc-num">2</span> The four statuses</a>
+      <a href="#onboard"><span class="toc-num">3</span> Onboarding workflow</a>
+      <a href="#offboard"><span class="toc-num">4</span> Offboarding workflow</a>
+      <a href="#pages"><span class="toc-num">5</span> The seven pages</a>
+      <a href="#card"><span class="toc-num">6</span> A person's card</a>
+      <a href="#inbound"><span class="toc-num">7</span> Inbound Comms flows</a>
+      <a href="#everyday"><span class="toc-num">8</span> Everyday tasks</a>
+      <a href="#trouble"><span class="toc-num">9</span> If something looks wrong</a>
+      <a href="#glossary"><span class="toc-num">10</span> Word list</a>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="idea">
+  <h2 class="section-title"><span class="icon">&#x1F4A1;</span> 1. The big idea</h2>
+  <div class="card">
+    <p>Think of the app as the front desk of an office. You walk up, pick a person, and press a button. Behind the desk is a big filing cabinet called Airtable. You never open the cabinet yourself. The app opens the right drawer, writes the right note, and puts it back.</p>
+    <p>Two small robots help in the background. One takes new joiners in through a form. One watches your email for signed contracts. They both report to a part of the business called Inbound Comms. More on them in section 7.</p>
+    <div class="info-box tip"><span class="ib-icon">&#x2705;</span><div>You do the thinking. The app does the typing. That is the whole point.</div></div>
+  </div>
+</div>
+
+<div class="section" id="status">
+  <h2 class="section-title"><span class="icon">&#x1F6A6;</span> 2. The four statuses</h2>
+  <div class="card">
+    <p>Every person sits in one of four boxes. You set the box with one click at the top of their card.</p>
+    <div class="pill-row">
+      <span class="pill lb-blue">Onboarding</span>
+      <span class="pill lb-green">Active</span>
+      <span class="pill lb-amber">Offboarding</span>
+      <span class="pill lb-gray">Offboarded</span>
+    </div>
+    <table class="label-table" style="margin-top:1rem">
+      <thead><tr><th>Status</th><th>What it means</th><th>Has a workflow?</th></tr></thead>
+      <tbody>
+        <tr><td><span class="label-badge lb-blue">Onboarding</span></td><td>A new joiner being set up</td><td>Yes, 8 steps</td></tr>
+        <tr><td><span class="label-badge lb-green">Active</span></td><td>A normal working team member</td><td>No, they are good to go</td></tr>
+        <tr><td><span class="label-badge lb-amber">Offboarding</span></td><td>Someone leaving, being wound down</td><td>Yes, 5 steps</td></tr>
+        <tr><td><span class="label-badge lb-gray">Offboarded</span></td><td>Gone. Records kept for history</td><td>No, the door is closed</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div>You set any status straight away with the Set status buttons. Two of them, Onboarding and Offboarding, also open a step-by-step checklist with its own buttons. The next two sections walk through those.</div></div>
+  </div>
+</div>
+
+<div class="section" id="onboard">
+  <h2 class="section-title"><span class="icon">&#x1F4E5;</span> 3. Onboarding workflow</h2>
+  <p style="margin-bottom:1rem;color:var(--slate-600)">From offer accepted to fully set up. Open it with <span class="label-badge lb-green">Open onboarding workflow</span> on the person's card, or the <span class="label-badge lb-green">Open workflow</span> button. A tick means done. A number means still to do.</p>
+
+  <div class="wf-card wf-green">
+    <div class="wf-header"><div class="wf-num">&#x2713;</div><h3>The 8 steps, in order</h3><span class="wf-tag">new joiner</span></div>
+    <div class="wf-body">
+      <ol class="steps">
+        <li><strong>Record created, status Onboarding.</strong> The person now exists in the system. <span class="auto-ref">Inbound Comms robot, automatic</span></li>
+        <li><strong>Contract issued for e-signature.</strong> Their contract goes out to sign. <span class="auto-ref">Adobe Sign</span></li>
+        <li><strong>Signed contract returned and labelled.</strong> They sign, the email comes back, and it gets the label. <span class="auto-ref">Inbound Comms robot, automatic</span></li>
+        <li><strong>Contract pulled into Contract Documents.</strong> The signed file is saved on their record. <span class="auto-ref">Inbound Comms</span></li>
+        <li><strong>Core details filled.</strong> Role, department, manager, start date, date of birth, working days, and bank. Press <span class="btn-ref">Edit onboarding details</span> or <span class="btn-ref">Fill details</span> and complete the starred fields. While they are Onboarding, the form will not save until all of these are in.</li>
+        <li><strong>Handbook acknowledged.</strong> Press <span class="btn-ref">Send handbook</span> to email them the handbook link, then <span class="btn-ref">Mark read</span> once they confirm.</li>
+        <li><strong>Starter SOP-watch tasks assigned.</strong> Give them their first training to watch. Press <span class="btn-ref">Assign</span>. <span class="auto-ref">Systemisation</span></li>
+        <li><strong>First review set, six months out.</strong> Book their first review. Press <span class="btn-ref">Book</span>. <span class="auto-ref">Tasks &amp; Projects</span></li>
+      </ol>
+      <h4>When all 8 are done</h4>
+      <p>Press <span class="label-badge lb-green">Mark Active (complete onboarding)</span>. They move from Onboarding to Active. Job done.</p>
+    </div>
+  </div>
+
+  <div class="info-box info"><span class="ib-icon">&#x1F517;</span><div><strong>Job title and the org chart go together.</strong> The <span class="label-badge lb-blue">Role &amp; org chart</span> button sets who they report to, their roles, their departments, and their job title in one place. What you set there shows on their card and on the Org Chart page.</div></div>
+  <div class="info-box warn"><span class="ib-icon">&#x26A0;&#xFE0F;</span><div>Steps 1, 3, and 4 happen on their own through Inbound Comms. Steps 5 to 8 are yours to press. If a step will not tick, open <span class="label-badge lb-green">Edit onboarding details</span> and check nothing is blank.</div></div>
+</div>
+
+<div class="section" id="offboard">
+  <h2 class="section-title"><span class="icon">&#x1F44B;</span> 4. Offboarding workflow</h2>
+  <p style="margin-bottom:1rem;color:var(--slate-600)">When someone leaves. Open it with <span class="label-badge lb-amber">Offboard</span> on their card, or <span class="label-badge lb-amber">Offboard someone</span> on the Overview page.</p>
+
+  <div class="wf-card wf-amber">
+    <div class="wf-header"><div class="wf-num">&#x2715;</div><h3>The 5 steps, in order</h3><span class="wf-tag">leaver</span></div>
+    <div class="wf-body">
+      <ol class="steps">
+        <li><strong>Start.</strong> Set status to Offboarding so they show as leaving. Press <span class="btn-ref">Start offboarding</span>.</li>
+        <li><strong>Hand over work.</strong> Move their open tasks and the SOPs they own to someone else. Pick a person, then press <span class="btn-ref">Reassign tasks &amp; SOPs</span>. <span class="auto-ref">Tasks &amp; Projects, Systemisation</span></li>
+        <li><strong>Close-out checklist.</strong> Create the leaver tasks: revoke access, collect equipment, process final pay, hold an exit chat. Press <span class="btn-ref">Create handover tasks</span>. <span class="auto-ref">Tasks &amp; Projects</span></li>
+        <li><strong>Exit review.</strong> Capture their final review for the records. Press <span class="btn-ref">Open exit review</span>.</li>
+        <li><strong>Finish.</strong> Set status to Offboarded and switch off Active. Their contract and review history stay. Press <span class="btn-ref">Complete offboarding</span>.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="info-box tip"><span class="ib-icon">&#x2705;</span><div>Nothing is deleted. Offboarded means parked, not gone. You keep the full history.</div></div>
+</div>
+
+<div class="section" id="pages">
+  <h2 class="section-title"><span class="icon">&#x1F4C4;</span> 5. The seven pages</h2>
+  <p style="margin-bottom:1rem;color:var(--slate-600)">The tabs across the top. Here is what each one is for and the main buttons.</p>
+
+  <div class="card">
+    <div class="card-header">&#x1F4CA; Overview</div>
+    <p>Your home screen. Big numbers at the top: Active, Onboarding, Reviews due, Handbook outstanding. Below are lists that need attention: Onboarding in progress, Contracts awaiting signature, Contracts signed and assigned, Offboarding in progress, Reviews due, and Handbook not acknowledged.</p>
+    <p><strong>Buttons:</strong> New starter, Log achievement, Training matrix, Reviews, Offboard someone.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">&#x1F4C7; Directory</div>
+    <p>A card for every person, with photo, role, and email. Search by name or email. Filter by status or department.</p>
+    <p><strong>Buttons:</strong> New starter, Send onboarding form, and on each card a status dropdown, Offboard, and click the card to open the full profile.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">&#x1F3D7;&#xFE0F; Org Chart</div>
+    <p>Who reports to whom, drawn as a tree from the Manager field. A second view groups people by department. Each box has its own buttons.</p>
+    <p><strong>Buttons:</strong> Edit (sets reports to, roles, departments, and job title), Status, and View to open the profile.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">&#x1F4DA; Training</div>
+    <p>Who has been given which SOP to watch, and who has finished. A matrix shows the gaps at a glance.</p>
+    <p><strong>Buttons:</strong> Assign training, mark someone trained, and remove a wrong assignment.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">&#x1F3C6; Achievements</div>
+    <p>A feed of wins logged against people. Useful at review time. Filter by person or by status.</p>
+    <p><strong>Buttons:</strong> Log achievement, approve, and link an achievement to a person.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">&#x2B50; Reviews</div>
+    <p>Who is due a review, when the last one was, and the history. Six months is the default gap.</p>
+    <p><strong>Buttons:</strong> Start review, Book, and Set next review.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">&#x1F4D6; Handbook</div>
+    <p>Who has the handbook and who has confirmed they read it. Every email here carries the handbook link.</p>
+    <p><strong>Buttons:</strong> Open live handbook, Issue to everyone, and per person Issue by email and Mark read.</p>
+    <div class="info-box info"><span class="ib-icon">&#x1F517;</span><div>The handbook link is <code>https://launch.operationsdirector.co.uk/team-handbook-page</code>. If a person has their own link saved it uses that, otherwise it uses this one.</div></div>
+  </div>
+</div>
+
+<div class="section" id="card">
+  <h2 class="section-title"><span class="icon">&#x1F464;</span> 6. A person's card</h2>
+  <div class="card">
+    <p>Click anyone and a panel slides in from the right. It is everything about that person in one place. From the top down: their name and job title, the status control, then Edit, Open in Airtable, and Delete.</p>
+    <p>Under that sits Status &amp; Lifecycle, which shows the onboarding or offboarding steps with their buttons. Below are their details: personal, org chart, contract, payment, availability, role understanding, values, vision board, business, achievements, SOPs, reviews, and handbook.</p>
+    <h4 style="margin-top:1rem;font-size:0.95rem;color:var(--slate-700)">The quick buttons on a new joiner's card</h4>
+    <div class="pill-row">
+      <span class="pill lb-green">Edit onboarding details</span>
+      <span class="pill lb-blue">Role &amp; org chart</span>
+      <span class="pill lb-gray">Open workflow</span>
+    </div>
+    <p style="margin-top:0.5rem">Edit onboarding details opens the full form. Role &amp; org chart sets reporting and job title. Open workflow shows the 8-step checklist.</p>
+  </div>
+</div>
+
+<div class="section" id="inbound">
+  <h2 class="section-title"><span class="icon">&#x1F916;</span> 7. Inbound Comms flows</h2>
+  <p style="margin-bottom:1rem;color:var(--slate-600)">Two small automations do the boring work. They sit in Inbound Comms. You do not press anything for these. They run on their own.</p>
+
+  <div class="wf-card wf-blue">
+    <div class="wf-header"><div class="wf-num">A</div><h3>The onboarding form (a new joiner arrives)</h3><span class="wf-tag">automatic</span></div>
+    <div class="wf-body">
+      <p>You send a new joiner a link with <span class="label-badge lb-blue">Send onboarding form</span>. They fill it in. A small server, called a Worker, reads the form and creates their record set to Onboarding. They then appear on your Overview under Onboarding in progress. That is step 1 of the onboarding workflow, done for you.</p>
+      <div class="flow">
+        <div class="flow-step primary"><span class="flow-icon">&#x1F4DD;</span>Joiner fills form<div class="flow-sub">branded page</div></div>
+        <div class="flow-arrow">&#x2192;</div>
+        <div class="flow-step"><span class="flow-icon">&#x2699;&#xFE0F;</span>Worker<div class="flow-sub">creates record</div></div>
+        <div class="flow-arrow">&#x2192;</div>
+        <div class="flow-step success"><span class="flow-icon">&#x1F465;</span>Shows in app<div class="flow-sub">status Onboarding</div></div>
+      </div>
+      <div class="info-box info"><span class="ib-icon">&#x1F510;</span><div>The Worker holds the key to the filing cabinet, so the public form never sees it. Safe by design.</div></div>
+    </div>
+  </div>
+
+  <div class="wf-card wf-blue">
+    <div class="wf-header"><div class="wf-num">B</div><h3>The contract email checker (a contract gets signed)</h3><span class="wf-tag">automatic, every 15 min</span></div>
+    <div class="wf-body">
+      <p>The contract goes out through Adobe Sign. When the joiner signs, Adobe emails the signed copy back. Mica gives that email the label <strong>16: onboarding contract signed</strong>. Every 15 minutes a small script checks the inbox for that label, reads who signed, finds the matching person by their work email, and ticks <strong>Contract Signed</strong> on their record. The app then shows Signed (labelled). That covers steps 3 and 4.</p>
+      <div class="flow">
+        <div class="flow-step purple"><span class="flow-icon">&#x270D;&#xFE0F;</span>Signed in Adobe<div class="flow-sub">joiner signs</div></div>
+        <div class="flow-arrow">&#x2192;</div>
+        <div class="flow-step"><span class="flow-icon">&#x1F4E7;</span>Email + label 16<div class="flow-sub">Mica labels it</div></div>
+        <div class="flow-arrow">&#x2192;</div>
+        <div class="flow-step"><span class="flow-icon">&#x1F50D;</span>Script matches<div class="flow-sub">by work email</div></div>
+        <div class="flow-arrow">&#x2192;</div>
+        <div class="flow-step success"><span class="flow-icon">&#x2713;</span>Signed in app<div class="flow-sub">ticks the box</div></div>
+      </div>
+      <div class="info-box warn"><span class="ib-icon">&#x26A0;&#xFE0F;</span><div>The match works on the <strong>work email</strong>. If the email on the contract does not equal the work email on the record, the person shows as unmatched and the script tries again next run. Fix the email and it sorts itself out.</div></div>
+      <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div>The script ticks the box. It does not file the PDF. To put the document on the record too, upload it with Upload signed on the contract section.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="everyday">
+  <h2 class="section-title"><span class="icon">&#x2705;</span> 8. Everyday tasks</h2>
+  <div class="card">
+    <table class="label-table">
+      <thead><tr><th>I want to...</th><th>Do this</th></tr></thead>
+      <tbody>
+        <tr><td>Add a new joiner</td><td>Directory, New starter. Or send them the form with Send onboarding form</td></tr>
+        <tr><td>Finish setting up a joiner</td><td>Open their card, work through the 8 onboarding steps, then Mark Active</td></tr>
+        <tr><td>Set who reports to whom</td><td>Org Chart, Edit on their box. Set reports to, roles, departments, job title</td></tr>
+        <tr><td>Send the handbook</td><td>Their card, step 6, Send handbook. Then Mark read once confirmed</td></tr>
+        <tr><td>Give someone training</td><td>Training page, Assign. Or step 7 on their card</td></tr>
+        <tr><td>Book a review</td><td>Reviews page, Book. Or step 8 on their card</td></tr>
+        <tr><td>Log a win</td><td>Overview or Achievements, Log achievement</td></tr>
+        <tr><td>Start a leaver</td><td>Their card or Overview, Offboard, then work through the 5 steps</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section" id="trouble">
+  <h2 class="section-title"><span class="icon">&#x1F527;</span> 9. If something looks wrong</h2>
+  <div class="card">
+    <div class="ts-item">
+      <div class="ts-problem">Step 5 will not tick</div>
+      <div class="ts-solution">A core field is blank. Open Edit onboarding details and fill every starred field: role, department, manager, start date, date of birth, working days, and the four bank fields. Save again.</div>
+    </div>
+    <div class="ts-item">
+      <div class="ts-problem">The handbook email has no link</div>
+      <div class="ts-solution">The person's handbook link is blank or wrong. The app falls back to the default page, so once the latest build is live the link always appears. To fix one record, set their Handbook link to the page address.</div>
+    </div>
+    <div class="ts-item">
+      <div class="ts-problem">A signed contract did not tick</div>
+      <div class="ts-solution">Check the email has the label 16. Check the work email on the record equals the email on the contract. The script retries every 15 minutes.</div>
+    </div>
+    <div class="ts-item">
+      <div class="ts-problem">A change is not showing</div>
+      <div class="ts-solution">Press Refresh at the top. If it still lags, the live site has not been redeployed yet. Ask Mica to push the latest build.</div>
+    </div>
+    <div class="ts-item">
+      <div class="ts-problem">It asks me to sign in</div>
+      <div class="ts-solution">Paste the Airtable key when asked. It is remembered after that. Never put the key in a public file.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="glossary">
+  <h2 class="section-title"><span class="icon">&#x1F4D8;</span> 10. Word list</h2>
+  <div class="card">
+    <dl class="glossary">
+      <dt>Airtable</dt><dd>The filing cabinet that holds all the data. The app reads and writes it for you.</dd>
+      <dt>Record</dt><dd>One person's full file in the cabinet.</dd>
+      <dt>Status</dt><dd>Which of the four boxes a person is in: Onboarding, Active, Offboarding, Offboarded.</dd>
+      <dt>Workflow</dt><dd>A checklist with buttons. Onboarding has 8 steps, Offboarding has 5.</dd>
+      <dt>Onboarding</dt><dd>Setting up a new joiner.</dd>
+      <dt>Offboarding</dt><dd>Winding down someone who is leaving.</dd>
+      <dt>SOP</dt><dd>A standard way of doing a job, often a video to watch as training.</dd>
+      <dt>Inbound Comms</dt><dd>The part of the business that runs the two background robots: the onboarding form and the contract email checker.</dd>
+      <dt>Worker</dt><dd>A small server that takes the onboarding form and creates the record. It holds the key so the form does not have to.</dd>
+      <dt>Label 16</dt><dd>The Gmail tag, 16: onboarding contract signed, that tells the script a contract has come back signed.</dd>
+      <dt>Adobe Sign</dt><dd>The tool that sends contracts out and collects the signature.</dd>
+    </dl>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div id="page-cf" style="display:none">
+<div class="header">
+  <div class="header-inner">
+    <a href="../index.html" class="header-back">&#x2190; Back to SOP Index</a>
+    <h1>&#x1F465; HR / Team Members &mdash; Code Flow</h1>
+    <div class="subtitle">Technical Reference &mdash; every function and data flow in the app, boot to write</div>
+    <div class="version">Version 1.0 &bull; 19 Jun 2026 &bull; Owner: Kevin Brittain &bull; Companion to the HR / Team Members SOP</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="quick-ref">
+  <h2>&#x26A1; At a glance</h2>
+  <div class="qr-grid">
+    <div class="qr-item"><div class="qr-label">App type</div><div class="qr-value">Single-file vanilla JS, no framework, no build</div></div>
+    <div class="qr-item"><div class="qr-label">Source</div><div class="qr-value"><code>os/team/index.html</code></div></div>
+    <div class="qr-item"><div class="qr-label">Backend</div><div class="qr-value">Airtable REST, base <code>appnqjDpqDniH3IRl</code></div></div>
+    <div class="qr-item"><div class="qr-label">Tabs</div><div class="qr-value">Overview, Directory, Org Chart, Training, Achievements, Reviews, Handbook</div></div>
+    <div class="qr-item"><div class="qr-label">Functions</div><div class="qr-value">Around 90, all global, all in one script</div></div>
+    <div class="qr-item"><div class="qr-label">Auth</div><div class="qr-value">Airtable token, parent, localStorage, or manual</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="toc">
+    <h2>&#x1F4D1; Contents</h2>
+    <div class="toc-grid">
+      <a href="#arch"><span class="toc-num">1</span> Architecture</a>
+      <a href="#boot"><span class="toc-num">2</span> Boot &amp; Auth</a>
+      <a href="#load"><span class="toc-num">3</span> Data Load</a>
+      <a href="#model"><span class="toc-num">4</span> Data Model</a>
+      <a href="#tabs"><span class="toc-num">5</span> Tabs &amp; Render</a>
+      <a href="#member"><span class="toc-num">6</span> Member View</a>
+      <a href="#flows"><span class="toc-num">7</span> Workflows &amp; Functions</a>
+      <a href="#writes"><span class="toc-num">8</span> Write Paths &amp; Rules</a>
+      <a href="#integrations"><span class="toc-num">9</span> Integrations</a>
+      <a href="#index"><span class="toc-num">10</span> Function Index</a>
+    </div>
+  </div>
+</div>
+
+<!-- 1. ARCHITECTURE -->
+<div class="section" id="arch">
+  <h2 class="section-title"><span class="icon">&#x1F3D7;&#xFE0F;</span> 1. Architecture</h2>
+  <div class="card">
+    <p>The app is one HTML file holding all CSS and JavaScript. There is no framework and no build step. It runs on GitHub Pages at chaichoong.github.io/HR/ and also embeds inside the leadership dashboard.</p>
+    <p>Airtable is the database. The app reads tables on load into memory, renders from those arrays, and writes single records back through the REST API. Every function is global and lives in the one script block.</p>
+    <div class="flow">
+      <div class="flow-step primary"><span class="flow-icon">&#x1F511;</span>Auth<div class="flow-sub">get token</div></div>
+      <div class="flow-arrow">&#x2192;</div>
+      <div class="flow-step"><span class="flow-icon">&#x1F4E5;</span>loadAll<div class="flow-sub">fetch tables</div></div>
+      <div class="flow-arrow">&#x2192;</div>
+      <div class="flow-step"><span class="flow-icon">&#x1F9E0;</span>memory<div class="flow-sub">global arrays</div></div>
+      <div class="flow-arrow">&#x2192;</div>
+      <div class="flow-step"><span class="flow-icon">&#x1F5A5;&#xFE0F;</span>render tab<div class="flow-sub">build HTML</div></div>
+      <div class="flow-arrow">&#x2192;</div>
+      <div class="flow-step success"><span class="flow-icon">&#x270F;&#xFE0F;</span>write back<div class="flow-sub">PATCH record</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. BOOT & AUTH -->
+<div class="section" id="boot">
+  <h2 class="section-title"><span class="icon">&#x1F511;</span> 2. Boot &amp; Authentication</h2>
+  <div class="card">
+    <p>An <code>autoAuth</code> function runs on page load and finds the Airtable token in this order:</p>
+    <ol class="steps">
+      <li>From the parent window when embedded in the leadership dashboard, <code>window.parent.PAT</code>.</li>
+      <li>From the browser, <code>localStorage</code> key <code>_dlr_pat</code>.</li>
+      <li>From a <code>pat-broadcast</code> message posted by the dashboard.</li>
+      <li>If none found, the auth bar shows and the user pastes a token, handled by <code>authenticate</code>.</li>
+    </ol>
+    <p>Once a token is set, <code>showApp</code> reveals the shell and <code>loadAll</code> runs. The token is held in memory as <code>PAT</code> and saved to localStorage for next time.</p>
+    <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div>The token never sits in the file. It is supplied at runtime, which is why the public source carries no secret.</div></div>
+  </div>
+</div>
+
+<!-- 3. DATA LOAD -->
+<div class="section" id="load">
+  <h2 class="section-title"><span class="icon">&#x1F4E5;</span> 3. Data Load</h2>
+  <div class="card">
+    <p><code>loadAll</code> fetches everything the app needs, then renders. Helper <code>fetchAll</code> pages through Airtable with <code>returnFieldsByFieldId=true</code> so the code reads by field ID, not by name.</p>
+    <ol class="steps">
+      <li>In parallel: Team Members, Departments, Roles, Achievements (sorted newest first), and SOPs.</li>
+      <li>Then Performance Reviews.</li>
+      <li>Then the training data: the video SOP table and the SOP-watch tasks.</li>
+      <li>Results are stored in globals: <code>allMembers</code>, <code>allDepts</code>, <code>allRoles</code>, <code>allAchievements</code>, <code>allSops</code>, <code>allReviews</code>, plus the training arrays.</li>
+      <li><code>populateFilters</code> fills the department and status filters, <code>updateBadges</code> sets the tab counts, then the active tab renders.</li>
+    </ol>
+    <div class="info-box tip"><span class="ib-icon">&#x2705;</span><div>Refresh re-runs <code>loadAll</code>. Most write functions call <code>loadAll(true)</code> after a change so the view reflects Airtable.</div></div>
+  </div>
+</div>
+
+<!-- 4. DATA MODEL -->
+<div class="section" id="model">
+  <h2 class="section-title"><span class="icon">&#x1F5C2;&#xFE0F;</span> 4. Data Model</h2>
+  <div class="card">
+    <div class="card-header">Tables, base <code>appnqjDpqDniH3IRl</code></div>
+    <table class="label-table">
+      <thead><tr><th>Table</th><th>ID</th><th>Holds</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Team Members</strong></td><td><code>tblco0p2OnlLQVAX7</code></td><td>Every person, the core table</td></tr>
+        <tr><td><strong>Departments</strong></td><td><code>tbloIBoYzlF3URiYK</code></td><td>Department names and heads</td></tr>
+        <tr><td><strong>Roles</strong></td><td><code>tblHiFrzekohQk2lt</code></td><td>Role names linked to people</td></tr>
+        <tr><td><strong>Achievements</strong></td><td><code>tblHtx8o3zt1Rd8fF</code></td><td>Logged achievements per person</td></tr>
+        <tr><td><strong>SOPs</strong></td><td><code>tblF3tSfEajPQJHoI</code></td><td>SOP records and ownership</td></tr>
+        <tr><td><strong>Tasks</strong></td><td><code>tblqB8b22hKBL4PF1</code></td><td>SOP-watch and review tasks</td></tr>
+        <tr><td><strong>Video SOP</strong></td><td><code>tbltrOX1yyiuUuW59</code></td><td>Training grid</td></tr>
+        <tr><td><strong>Performance Reviews</strong></td><td><code>tblfsuNXU9HRN4d9f</code></td><td>Review records</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div>Field IDs are mapped in the config block as <code>TEAM</code>, <code>DEPT</code>, <code>ROLES</code>, <code>ACHIEVE</code>, <code>SOP</code>. Key Team Members fields are listed in the SOP field reference.</div></div>
+  </div>
+</div>
+
+<!-- 5. TABS & RENDER -->
+<div class="section" id="tabs">
+  <h2 class="section-title"><span class="icon">&#x1F5A5;&#xFE0F;</span> 5. Tabs &amp; Render Pipeline</h2>
+  <div class="card">
+    <p><code>switchInternalTab(id)</code> sets the active button and calls the matching render function. Each render builds an HTML string from the in-memory arrays and writes it into the tab container.</p>
+    <table class="label-table">
+      <thead><tr><th>Tab</th><th>Render function</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Overview</strong></td><td><code>renderOverview</code></td><td>KPI cards, then sections: Onboarding in progress, Contracts awaiting signature, Contracts signed and assigned, Offboarding in progress, Reviews due, Handbook not acknowledged</td></tr>
+        <tr><td><strong>Directory</strong></td><td><code>renderDirectory</code></td><td>Person cards with role, status control, offboard, plus New starter, Send onboarding form, search and filters</td></tr>
+        <tr><td><strong>Org Chart</strong></td><td><code>renderOrgChart</code></td><td>Tree, built by <code>buildNode</code> from the Manager field, and By department, with Edit, Status, View on each card</td></tr>
+        <tr><td><strong>Training</strong></td><td><code>renderTraining</code></td><td>SOP-watch assignments and the training matrix</td></tr>
+        <tr><td><strong>Achievements</strong></td><td><code>renderAchievements</code></td><td>Achievements feed with status and member filters</td></tr>
+        <tr><td><strong>Reviews</strong></td><td><code>renderReviews</code></td><td>Review states, due dates, and review history</td></tr>
+        <tr><td><strong>Handbook</strong></td><td><code>renderHandbook</code></td><td>Handbook issue and acknowledgement state per person</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 6. MEMBER VIEW -->
+<div class="section" id="member">
+  <h2 class="section-title"><span class="icon">&#x1F464;</span> 6. Member View, the Drawer</h2>
+  <div class="card">
+    <p><code>openDrawer(recId)</code> opens the side panel and renders <code>profileHtml(m)</code>. <code>closeDrawer</code> shuts it. The drawer is the single place to see and act on one person.</p>
+    <p>Sections, in order: Personal Details, Status &amp; lifecycle with the onboarding or offboarding steps, Org Chart, Contract, Payment Details, Availability &amp; Working Constraints, Role Understanding, Values &amp; Motivation, Personal Vision Board, Business Assignment, Achievements, SOPs Assigned, Performance Reviews, and Handbook.</p>
+    <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div>The header role and the Org Chart section resolve roles and departments to names through <code>roleNames</code> and <code>deptNames</code>, which map link IDs against the loaded Roles and Departments tables.</div></div>
+  </div>
+</div>
+
+<!-- 7. WORKFLOWS -->
+<div class="section" id="flows">
+  <h2 class="section-title"><span class="icon">&#x1F504;</span> 7. Workflows &amp; Functions</h2>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">1</div><h3>New starter and onboarding form</h3><span class="wf-tag">create</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>toggleNewStarter</code> opens the inline form, <code>createStarter</code> writes the record.</li>
+        <li><code>openOnboardingForm</code>, <code>obfPick</code>, <code>sendOnboardingForm</code>, <code>openOnboardingFormDirect</code>, <code>emailOnboardingForm</code> handle the public form. The form posts to the Cloudflare Worker, which creates the record and sets status Onboarding.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">2</div><h3>Onboarding checklist</h3><span class="wf-tag">workflow</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>onboardingSteps</code> computes the eight steps from the record and the flags. <code>onboardingStepsLeft</code> counts the open ones.</li>
+        <li><code>openOnboarding</code> shows the workflow. <code>obAck</code> and <code>obBook</code> wrap handbook and review actions and re-open the modal.</li>
+        <li><code>bookFirstReview</code> sets the six-month review marker.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">3</div><h3>Contracts</h3><span class="wf-tag">automated + manual</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>contractSignedFlag</code> reads the Contract Signed checkbox set by the Inbound Comms script.</li>
+        <li><code>sendForSignature</code> or <code>sendInAdobe</code> start the signing. <code>uploadSignedContract</code> files the signed PDF to the record.</li>
+        <li><code>markContractStep</code> sets a step by hand, writing Contract Signed durably for the signed step. <code>clearContractSigned</code> undoes it. <code>clearContractStep</code> clears a local flag.</li>
+      </ul>
+      <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div>The automatic path is the Apps Script in Inbound Comms. See section 9 and the SOP.</div></div>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">4</div><h3>Status</h3><span class="wf-tag">workflow</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>openStatusMenu</code> shows the picker. <code>pickStatus</code> applies it and refreshes. <code>setStatus</code> and <code>setStatusQuiet</code> write the status field, the quiet form without a toast for use inside other flows.</li>
+        <li>Values: Onboarding, Active, Offboarding, Offboarded.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">5</div><h3>Org chart</h3><span class="wf-tag">workflow</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>renderOrgChart</code> with <code>buildNode</code> draws the tree. <code>setOrgView</code> switches Tree and By department.</li>
+        <li><code>openOrgEdit</code> opens reports to, roles, and departments. <code>saveOrgEdit</code> writes the links and reloads.</li>
+        <li><code>linkIds</code> and <code>linkNames</code> read and resolve link fields.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">6</div><h3>Member edit and delete</h3><span class="wf-tag">manual</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>memberEditForm</code> builds the edit form. <code>editMember</code> opens it, <code>saveMember</code> writes, <code>parseDur</code> converts the availability hours.</li>
+        <li><code>deleteMember</code> removes a record through the confirm flow.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">7</div><h3>Training</h3><span class="wf-tag">workflow</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>assignWatch</code>, <code>toggleAssignTraining</code>, <code>assignTraining</code> assign SOP-watch tasks. <code>assignTaskOwner</code> sets the owner.</li>
+        <li><code>markTrained</code>, <code>markTrainedOnSOP</code> mark complete. <code>untrainSOP</code>, <code>unassignTraining</code> reverse it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">8</div><h3>Achievements</h3><span class="wf-tag">workflow</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>openAchievement</code>, <code>saveAchievement</code>, <code>approveAchievement</code>, <code>deleteAchievement</code> manage records.</li>
+        <li><code>setAchStat</code>, <code>achFilterMember</code>, <code>clearAchFilters</code> filter the feed. <code>assignAchievement</code> links one to a person.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">9</div><h3>Reviews</h3><span class="wf-tag">workflow</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>reviewState</code>, <code>lastReviewDate</code>, <code>nextReviewDate</code>, <code>reviewCount</code> compute status from review records and the next-review marker.</li>
+        <li><code>openReviewsView</code>, <code>startReview</code>, <code>rvPick</code>, <code>saveReviewForm</code>, <code>closeReviewForm</code> run a review.</li>
+        <li><code>setNextReview</code>, <code>scheduleReview</code>, <code>createReviewTask</code>, <code>bookAllDueReviews</code> schedule the next ones.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">10</div><h3>Handbook</h3><span class="wf-tag">workflow</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>handbookAcked</code> reads the acknowledgement. <code>emailHandbook</code> issues it.</li>
+        <li><code>acknowledgeHandbook</code> marks it read, <code>clearHandbookAck</code> resets it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-header"><div class="wf-num">11</div><h3>Offboarding</h3><span class="wf-tag">approval gate</span></div>
+    <div class="wf-body">
+      <ul>
+        <li><code>openOffboarding</code> shows the five-step workflow, <code>offboardingChecklist</code> computes it, <code>offboardPick</code> picks the person.</li>
+        <li><code>offStart</code> sets Offboarding, <code>reassignWork</code> moves tasks and SOPs, <code>createOffboardingTasks</code> adds handover tasks, <code>completeOffboarding</code> sets Offboarded and clears active.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- 8. WRITE PATHS -->
+<div class="section" id="writes">
+  <h2 class="section-title"><span class="icon">&#x270F;&#xFE0F;</span> 8. Write Paths &amp; Rules</h2>
+  <div class="card">
+    <table class="label-table">
+      <thead><tr><th>Helper</th><th>Method</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>airtableFetch</code></td><td>GET</td><td>Read a path</td></tr>
+        <tr><td><code>fetchAll</code></td><td>GET</td><td>Read a whole table with paging</td></tr>
+        <tr><td><code>airtablePost</code></td><td>POST</td><td>Create a record</td></tr>
+        <tr><td><code>airtablePatch</code></td><td>PATCH</td><td>Update a record</td></tr>
+        <tr><td><code>airtableDelete</code></td><td>DELETE</td><td>Remove a record</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box danger"><span class="ib-icon">&#x26A0;&#xFE0F;</span><div><strong>Link rule:</strong> link fields are written as plain arrays of record IDs, for example <code>['rec...']</code>, never as objects. Objects are rejected with a 422.</div></div>
+    <div class="info-box warn"><span class="ib-icon">&#x26A0;&#xFE0F;</span><div><strong>Computed rule:</strong> computed fields, such as the Achievement title, are never written. Writing them fails.</div></div>
+    <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div><strong>Confirm flow:</strong> destructive actions route through <code>confirmAction</code>, <code>runConfirm</code>, and <code>closeConfirm</code>, which show a Yes, continue dialog before the write.</div></div>
+  </div>
+</div>
+
+<!-- 9. INTEGRATIONS -->
+<div class="section" id="integrations">
+  <h2 class="section-title"><span class="icon">&#x1F517;</span> 9. Integrations</h2>
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <div class="card-header">Contract signing</div>
+        <p>External to the app. A Google Apps Script in Inbound Comms reads Gmail label 16, matches the signer email to a Work Email, and sets the Contract Signed field. The app reads that field through <code>contractSignedFlag</code> and reflects it on the Overview, the Directory, and the member view.</p>
+      </div>
+      <div>
+        <div class="card-header">Onboarding form</div>
+        <p>A public branded page posts to a Cloudflare Worker that holds the Airtable token server-side. The Worker creates the Team Members record and sets status Onboarding. The app then shows the person under Onboarding in progress.</p>
+      </div>
+    </div>
+    <div class="info-box info"><span class="ib-icon">&#x2139;&#xFE0F;</span><div>Adobe Sign sends and signs the contract, then emails the signed copy, which is the trigger Mica labels 16.</div></div>
+  </div>
+</div>
+
+<!-- 10. FUNCTION INDEX -->
+<div class="section" id="index">
+  <h2 class="section-title"><span class="icon">&#x1F4DA;</span> 10. Function Index</h2>
+
+  <div class="card">
+    <div class="card-header">Core, auth, data</div>
+    <table class="label-table">
+      <thead><tr><th>Function</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>authenticate</code>, <code>showApp</code></td><td>Set the token, reveal the shell</td></tr>
+        <tr><td><code>airtableFetch</code>, <code>airtablePost</code>, <code>airtablePatch</code>, <code>airtableDelete</code>, <code>fetchAll</code></td><td>REST helpers</td></tr>
+        <tr><td><code>loadAll</code></td><td>Fetch all tables, then render</td></tr>
+        <tr><td><code>switchInternalTab</code></td><td>Activate a tab and render it</td></tr>
+        <tr><td><code>showLoading</code>, <code>showToast</code></td><td>Loading and toast feedback</td></tr>
+        <tr><td><code>populateFilters</code>, <code>updateBadges</code></td><td>Fill filters and tab counts</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Data access helpers</div>
+    <table class="label-table">
+      <thead><tr><th>Function</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>gf</code></td><td>Read a field by ID from a record</td></tr>
+        <tr><td><code>memberName</code>, <code>memberInitials</code>, <code>memberPhoto</code>, <code>avatarHtml</code></td><td>Name and avatar helpers</td></tr>
+        <tr><td><code>statusName</code>, <code>statusChipClass</code>, <code>isActive</code></td><td>Status helpers</td></tr>
+        <tr><td><code>deptNames</code>, <code>roleNames</code>, <code>linkIds</code>, <code>linkNames</code></td><td>Resolve link fields to names and IDs</td></tr>
+        <tr><td><code>luVal</code>, <code>durFmt</code>, <code>parseDur</code>, <code>fmtDate</code>, <code>addMonths</code>, <code>fieldFilled</code>, <code>dash</code>, <code>stripRich</code></td><td>Value, date, and format helpers</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Render and views</div>
+    <table class="label-table">
+      <thead><tr><th>Function</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>renderOverview</code>, <code>ovRow</code></td><td>Overview KPIs and rows</td></tr>
+        <tr><td><code>renderDirectory</code></td><td>Directory cards and filters</td></tr>
+        <tr><td><code>renderOrgChart</code>, <code>buildNode</code>, <code>setOrgView</code></td><td>Org chart tree and by department</td></tr>
+        <tr><td><code>renderTraining</code>, <code>renderAchievements</code>, <code>renderReviews</code>, <code>renderHandbook</code></td><td>The other tabs</td></tr>
+        <tr><td><code>openDrawer</code>, <code>closeDrawer</code>, <code>profileHtml</code></td><td>Member view panel</td></tr>
+        <tr><td><code>pRow</code>, <code>pBlock</code>, <code>sopLine</code></td><td>Profile building blocks</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Actions and workflows</div>
+    <table class="label-table">
+      <thead><tr><th>Function</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>toggleNewStarter</code>, <code>createStarter</code></td><td>Add a starter</td></tr>
+        <tr><td><code>openOnboardingForm</code>, <code>obfPick</code>, <code>sendOnboardingForm</code>, <code>openOnboardingFormDirect</code>, <code>emailOnboardingForm</code></td><td>Onboarding form</td></tr>
+        <tr><td><code>onboardingSteps</code>, <code>onboardingStepsLeft</code>, <code>openOnboarding</code>, <code>obAck</code>, <code>obBook</code>, <code>bookFirstReview</code></td><td>Onboarding checklist</td></tr>
+        <tr><td><code>contractSignedFlag</code>, <code>sendForSignature</code>, <code>sendInAdobe</code>, <code>uploadSignedContract</code>, <code>markContractStep</code>, <code>clearContractSigned</code>, <code>clearContractStep</code></td><td>Contracts</td></tr>
+        <tr><td><code>openStatusMenu</code>, <code>pickStatus</code>, <code>setStatus</code>, <code>setStatusQuiet</code></td><td>Status</td></tr>
+        <tr><td><code>openOrgEdit</code>, <code>saveOrgEdit</code></td><td>Org chart edit</td></tr>
+        <tr><td><code>memberEditForm</code>, <code>editMember</code>, <code>saveMember</code>, <code>deleteMember</code></td><td>Member edit</td></tr>
+        <tr><td><code>assignWatch</code>, <code>toggleAssignTraining</code>, <code>assignTraining</code>, <code>assignTaskOwner</code>, <code>markTrained</code>, <code>markTrainedOnSOP</code>, <code>untrainSOP</code>, <code>unassignTraining</code></td><td>Training</td></tr>
+        <tr><td><code>openAchievement</code>, <code>saveAchievement</code>, <code>approveAchievement</code>, <code>deleteAchievement</code>, <code>setAchStat</code>, <code>achFilterMember</code>, <code>clearAchFilters</code>, <code>assignAchievement</code></td><td>Achievements</td></tr>
+        <tr><td><code>openReviewsView</code>, <code>startReview</code>, <code>rvPick</code>, <code>saveReviewForm</code>, <code>closeReviewForm</code>, <code>setNextReview</code>, <code>scheduleReview</code>, <code>createReviewTask</code>, <code>bookAllDueReviews</code>, <code>reviewState</code>, <code>lastReviewDate</code>, <code>nextReviewDate</code>, <code>reviewCount</code></td><td>Reviews</td></tr>
+        <tr><td><code>handbookAcked</code>, <code>emailHandbook</code>, <code>acknowledgeHandbook</code>, <code>clearHandbookAck</code></td><td>Handbook</td></tr>
+        <tr><td><code>openOffboarding</code>, <code>offboardingChecklist</code>, <code>offboardPick</code>, <code>offStart</code>, <code>reassignWork</code>, <code>createOffboardingTasks</code>, <code>completeOffboarding</code>, <code>m_byId</code></td><td>Offboarding</td></tr>
+        <tr><td><code>confirmAction</code>, <code>runConfirm</code>, <code>closeConfirm</code></td><td>Confirm dialog</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+function showDoc(which) {
+  document.getElementById('page-sop').style.display = which === 'sop' ? 'block' : 'none';
+  document.getElementById('page-cf').style.display  = which === 'cf'  ? 'block' : 'none';
+  document.getElementById('tab-sop').classList.toggle('active', which === 'sop');
+  document.getElementById('tab-cf').classList.toggle('active', which === 'cf');
+  window.scrollTo(0, 0);
+  if (history.replaceState) history.replaceState(null, '', which === 'cf' ? '#code-flow' : '#sop');
+}
+(function () { if (location.hash === '#code-flow') showDoc('cf'); })();
+</script>
+
+</body>
+</html>
